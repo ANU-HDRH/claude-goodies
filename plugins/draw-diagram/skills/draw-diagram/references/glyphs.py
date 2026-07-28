@@ -62,13 +62,81 @@ def boundary(nid, x, y, w, h, label, fill, stroke, lf):
             f'{text(x + w/2, y + 45, "[system]", 12, lf, anchor="middle")}</g>')
 
 
+def _wrap(s, width_px, fontsize, factor=0.55):
+    """Greedy word-wrap `s` to fit `width_px`, estimating a glyph's advance as
+    `factor * fontsize` px (a monospace-ish approximation — good enough to pick
+    break points for the crafted look). Returns a list of lines; honours explicit
+    newlines; a single over-long word gets its own line rather than being split."""
+    if s is None or s == "":
+        return []
+    max_chars = max(1, int(width_px / (fontsize * factor)))
+    out = []
+    for para in str(s).split("\n"):
+        words = para.split()
+        if not words:
+            out.append("")
+            continue
+        cur = words[0]
+        for word in words[1:]:
+            if len(cur) + 1 + len(word) <= max_chars:
+                cur += " " + word
+            else:
+                out.append(cur)
+                cur = word
+        out.append(cur)
+    return out
+
+
+# Card text metrics (baselines are offsets from the card's top edge y). Shared by
+# card() and card_height() so a card's drawn height and its reported height agree.
+_C_TITLE, _C_TITLE_STEP = 20, 27
+_C_TYPE, _C_TYPE_STEP = 16, 27
+_C_DESC, _C_DESC_STEP = 17, 21
+_C_TITLE_CW = 0.5     # bold titles: a hair narrower so existing tuned cards don't re-wrap
+_C_DESC_CW = 0.55     # body text: err wide so a wrapped line never overflows the box
+_C_PAD = 16           # breathing room below the last baseline
+
+
+def _card_lines(w, title, type_=None, desc=None, actor=False, datastore=False):
+    """The wrapped text plan for a card: a list of (baseline_off, size, kind, text)
+    in draw order, kind in {title, type, desc}. Geometry only (no colour), so card()
+    and card_height() derive an identical layout from it."""
+    titles = title if isinstance(title, tuple) else (title,)
+    title_w = w - (62 if actor else 22) - 22   # room for the person icon when actor
+    tlines = []
+    for t in titles:
+        tlines += _wrap(t, title_w, _C_TITLE, _C_TITLE_CW)
+    dlines = _wrap(desc, w - 44, _C_DESC, _C_DESC_CW)
+    out, off = [], (52 if datastore else 40)
+    for t in tlines:
+        out.append((off, _C_TITLE, "title", t)); off += _C_TITLE_STEP
+    if type_:
+        out.append((off + 2, _C_TYPE, "type", type_)); off += _C_TYPE_STEP
+    for i, dl in enumerate(dlines):
+        out.append((off + 4 + _C_DESC_STEP * i, _C_DESC, "desc", dl))
+    return out
+
+
+def card_height(w, title, type_=None, desc=None, actor=False, datastore=False, h=0):
+    """The height card() will actually draw for these args — max(h, needed-to-fit).
+    Generators call this to size rects/boundaries so layout tracks the grown card."""
+    lines = _card_lines(w, title, type_, desc, actor, datastore)
+    last = max((o for o, *_ in lines), default=(52 if datastore else 40))
+    return max(h, last + _C_PAD)
+
+
 def card(nid, x, y, w, h, d, title, type_=None, desc=None, datastore=False, actor=False, dash=False, stack=False):
     """A house card. `d` is a resolved style dict {fill, stroke, text}. `datastore`
     draws a cylinder, `actor` prepends the person icon, `dash` dashes the border
     (external), `stack` draws two offset copies behind (the `artefact`/`multiple`
-    role — a tree of files). `title` may be a str or a tuple of lines."""
+    role — a tree of files). `title` may be a str or a tuple of lines. The title and
+    description WORD-WRAP to the card's inner width, each wrapped line its own
+    `<text>`; the card GROWS taller than `h` when the wrapped text needs it (use
+    card_height() to size rects to match). Colour comes only from `d` / tokens."""
     dash_attr = ' stroke-dasharray="6 4"' if dash else ""
-    titles = title if isinstance(title, tuple) else (title,)
+    lines = _card_lines(w, title, type_, desc, actor, datastore)
+    last = max((o for o, *_ in lines), default=(52 if datastore else 40))
+    h = max(h, last + _C_PAD)                 # grow to fit the wrapped text
     p = [f'<g data-d2-node="{nid}">']
     if stack and not datastore:   # offset copies behind, back-to-front
         for off in (14, 7):
@@ -80,22 +148,19 @@ def card(nid, x, y, w, h, d, title, type_=None, desc=None, datastore=False, acto
                  f'fill="{d["fill"]}" stroke="{d["stroke"]}" stroke-width="1.8"/>')
         p.append(f'<ellipse cx="{x+w/2}" cy="{y+top}" rx="{w/2}" ry="{top}" '
                  f'fill="{d["fill"]}" stroke="{d["stroke"]}" stroke-width="1.8"/>')
-        ty = y + top + 34
     else:
         p.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" '
                  f'fill="{d["fill"]}" stroke="{d["stroke"]}" stroke-width="1.8"{dash_attr}/>')
-        ty = y + 40
-    tx = x + 22
     if actor:
         p.append(person(x + 34, y + 34, d["stroke"]))
-        tx = x + 62
-    for t in titles:
-        p.append(text(tx, ty, t, 20, d["text"], "bold")); ty += 27
-    tx = x + 22
-    if type_:
-        p.append(text(tx, ty + 2, type_, 16, d["text"], style="italic")); ty += 27
-    if desc:
-        p.append(text(tx, ty + 4, desc, 17, N["body"]))
+    for off, size, kind, t in lines:
+        if kind == "title":
+            tx = x + (62 if actor else 22)
+            p.append(text(tx, y + off, t, size, d["text"], "bold"))
+        elif kind == "type":
+            p.append(text(x + 22, y + off, t, size, d["text"], style="italic"))
+        else:
+            p.append(text(x + 22, y + off, t, size, N["body"]))
     return "".join(p) + "</g>"
 
 

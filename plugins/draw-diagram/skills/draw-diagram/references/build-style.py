@@ -197,6 +197,11 @@ c4.append("' --- role/domain tags (pass via $tags=\"...\"; these are the intende
 for n, c in cats.items():
     c4.append(f'AddElementTag("{n}", $bgColor="{c["fill"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 c4.append(f'AddElementTag("external", $bgColor="{ext["fill"]}", $fontColor="{ext["text"]}", $borderColor="{ext["stroke"]}")')
+# Category BOUNDARY tags: same domain colour as the element tag but the pale
+# `tint` fill, so a System_Boundary($tags="cat1") reads as a domain-tinted frame
+# — the boundary colour lives here in the house style, never baked into a .puml.
+for n, c in cats.items():
+    c4.append(f'AddBoundaryTag("{n}", $bgColor="{c["tint"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 for n, spec in roles.items():
     f, s, t = rcol(spec)
     c4.append(f'AddElementTag("{n}", $bgColor="{f}", $fontColor="{t}", $borderColor="{s}")')
