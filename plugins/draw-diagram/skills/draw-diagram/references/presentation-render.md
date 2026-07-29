@@ -428,6 +428,56 @@ carries **no** styling — meaning only; presentation layers on top. Colour =
 domain (mapped to a slot), shape = kind, dashed = external: stated once, applied
 everywhere.
 
+## Resolve the glyph library from the vendored copy — not from `~/.claude`
+
+A generator imports `glyphs.py`, so **which copy it finds decides how the SVG
+looks**. In a project that vendors this skill (a committed
+`.claude/skills/draw-diagram/`), resolve `references/` from **that** copy and
+nothing else:
+
+```python
+import os
+
+def _skill_refs():
+    """The REPO-VENDORED skill references/ dir, found by walking up from this file.
+
+    Repo-only by design, and location-independent: no hard-coded `../..` depth, so
+    the generator keeps working if it moves.
+    """
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        cand = os.path.join(d, ".claude", "skills", "draw-diagram", "references")
+        if os.path.isfile(os.path.join(cand, "glyphs.py")):
+            return cand
+        parent = os.path.dirname(d)
+        if parent == d:                      # hit the filesystem root
+            raise SystemExit(
+                "glyphs.py not found: no vendored .claude/skills/draw-diagram/ above "
+                f"{os.path.dirname(os.path.abspath(__file__))}. Restore the committed "
+                "copy rather than pointing at a globally installed skill."
+            )
+        d = parent
+```
+
+Do **not** add a `~/.claude/plugins/cache/*/draw-diagram/...` fallback. `~` is the
+user's HOME, a different location from the repo, and a copy found there can be a
+different version of `glyphs.py` — one without a later primitive or behaviour (text
+wrapping, say). The generator would still run and still pass the semantic check,
+because that check compares nodes and edges, not pixels; the render would just
+quietly differ from everyone else's. A hard failure naming the missing path is the
+better outcome: the vendored copy is committed, so a clone always has it, and any
+machine that doesn't is misconfigured rather than merely unlucky.
+
+`$CLAUDE_SKILL_DIR` is likewise not consulted: it points at whichever skill
+instance is executing, which is not necessarily the one this repo pins. Same
+reasoning applies to `tokens.json` — pass the repo's palette explicitly
+(`D2DIAG_TOKENS`, see "Honour the shared house style"), rather than letting
+`glyphs.py` search for one.
+
+If a project does *not* vendor the skill, that project has no pinned library to
+honour, and locating an installed copy is legitimate — but then the render is not
+reproducible, which is worth saying out loud in the generator's header.
+
 ## Use the shared glyph library — don't hand-roll shapes
 
 `references/glyphs.py` is the ONE source for the crafted house look: import it
