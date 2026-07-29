@@ -436,12 +436,27 @@ looks**. In a project that vendors this skill (a committed
 nothing else:
 
 ```python
+import os
+
 def _skill_refs():
-    """The REPO-VENDORED skill references/ dir. Repo-only by design."""
-    d = os.path.join(_HERE, "..", "..", "..", ".claude", "skills", "draw-diagram", "references")
-    if not os.path.isfile(os.path.join(d, "glyphs.py")):
-        raise SystemExit(f"glyphs.py not found in the vendored skill: {os.path.realpath(d)}")
-    return d
+    """The REPO-VENDORED skill references/ dir, found by walking up from this file.
+
+    Repo-only by design, and location-independent: no hard-coded `../..` depth, so
+    the generator keeps working if it moves.
+    """
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        cand = os.path.join(d, ".claude", "skills", "draw-diagram", "references")
+        if os.path.isfile(os.path.join(cand, "glyphs.py")):
+            return cand
+        parent = os.path.dirname(d)
+        if parent == d:                      # hit the filesystem root
+            raise SystemExit(
+                "glyphs.py not found: no vendored .claude/skills/draw-diagram/ above "
+                f"{os.path.dirname(os.path.abspath(__file__))}. Restore the committed "
+                "copy rather than pointing at a globally installed skill."
+            )
+        d = parent
 ```
 
 Do **not** add a `~/.claude/plugins/cache/*/draw-diagram/...` fallback. `~` is the
