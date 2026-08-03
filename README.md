@@ -6,9 +6,14 @@ Claude Code with one command.
 
 It currently ships:
 
-| Plugin        | What it is                                                        | Status |
-|---------------|------------------------------------------------------------------|--------|
-| `d2-diagrams` | Author, iterate on, and render diagrams with D2 as the source.   | ready  |
+| Plugin         | What it is                                                                                   | Status |
+|----------------|----------------------------------------------------------------------------------------------|--------|
+| `draw-diagram` | Diagrams as code in **D2, Mermaid, or PlantUML**, one shared house style, a checked SVG out.  | ready  |
+| `d2-diagrams`  | The original **D2-only** skill. Still here for anyone who wants D2 alone.                     | ready  |
+
+`draw-diagram` is the one to reach for by default; it is the canonical home for the
+skill and spans all three tools. See
+[`plugins/draw-diagram/README.md`](plugins/draw-diagram/README.md).
 
 > **Note:** The **Bower spec-driven development (SDD) framework** used to be
 > distributed here. It has been removed from this marketplace — it better suits a
@@ -26,7 +31,7 @@ Add this marketplace, then install the plugins you want.
 /plugin marketplace add ANU-HDRH/claude-goodies
 
 # Install a plugin
-/plugin install d2-diagrams@claude-goodies
+/plugin install draw-diagram@claude-goodies
 ```
 
 You can also browse interactively with `/plugin`. To update later:
@@ -39,7 +44,7 @@ You can also browse interactively with `/plugin`. To update later:
 > the path: `/plugin marketplace add /path/to/claude-goodies`.
 
 Once installed, skills auto-trigger when relevant (e.g. ask Claude to "draw the
-auth flow" and `d2-diagrams` activates). You can also invoke a skill explicitly
+auth flow" and `draw-diagram` activates). You can also invoke a skill explicitly
 by name.
 
 ---
@@ -53,12 +58,13 @@ claude-goodies/
   .claude-plugin/
     marketplace.json           # lists every plugin + where it lives
   plugins/
-    d2-diagrams/
+    draw-diagram/
       .claude-plugin/
         plugin.json            # this plugin's manifest
       skills/
-        d2-diagrams/SKILL.md   # a shipped skill
+        draw-diagram/SKILL.md  # a shipped skill
       _source/                 # (our convention) dev material, not shipped
+    d2-diagrams/               # same shape
 ```
 
 Plugins can live in-repo (under `plugins/`) or be referenced from an external
@@ -79,7 +85,8 @@ repo in `marketplace.json` via a `source` entry.
 A `_source/` directory (our own convention, prefixed with `_` so the loader
 ignores it) is where we keep a skill's editable source, tests, and build script
 when the shipped artifact is a built subset. See
-[`plugins/d2-diagrams/README.md`](plugins/d2-diagrams/README.md) for the pattern.
+[`plugins/draw-diagram/README.md`](plugins/draw-diagram/README.md) for the pattern,
+including how to rebuild the shipped subset and re-vendor it into a consuming repo.
 
 ### Adding / updating a plugin
 
@@ -92,8 +99,10 @@ when the shipped artifact is a built subset. See
 
 ### Plugin sources
 
-- **d2-diagrams** — vendored from `~/innovation/d2diag`. This repo is now the one
-  place it lives; edit it here.
+- **draw-diagram** — originally developed in a standalone working repo. **This repo is
+  now the one place it lives**; edit it here, under `_source/`, then rebuild the shipped
+  subset.
+- **d2-diagrams** — the earlier D2-only plugin, kept for anyone who wants D2 alone.
 
 ---
 

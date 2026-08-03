@@ -1,9 +1,17 @@
 # draw-diagram (plugin)
 
 This is the **canonical home** for the draw-diagram skill (D2, Mermaid, and
-PlantUML) — vendored here from `~/innovation/d2diag` so it lives in one place.
+PlantUML). Originally developed in a standalone working repo and consolidated here,
+so it lives in one place.
 It sits beside the original D2-only `d2-diagrams` plugin, which stays available
 for anyone who wants D2 alone.
+
+## Installing
+
+```
+/plugin marketplace add ANU-HDRH/claude-goodies   # once
+/plugin install draw-diagram@claude-goodies
+```
 
 ## What the skill does
 

@@ -10,9 +10,14 @@
   },
   "plugins": [
     {
+      "name": "draw-diagram",
+      "source": "./plugins/draw-diagram",
+      "description": "Author, iterate on, and render diagrams as diagram-as-code (D2, Mermaid, or PlantUML) unified by one shared house style, shipping a checked, regenerable SVG as the deliverable."
+    },
+    {
       "name": "d2-diagrams",
       "source": "./plugins/d2-diagrams",
-      "description": "Author, iterate on, and render diagrams using D2 as the source of truth."
+      "description": "Author, iterate on, and render diagrams using D2 as the semantic source of truth, shipping a polished SVG as the deliverable."
     }
   ]
 }

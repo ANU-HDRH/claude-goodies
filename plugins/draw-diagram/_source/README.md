@@ -262,9 +262,17 @@ Bundled scripts are referenced via `${CLAUDE_SKILL_DIR}`, which resolves to the
 skill's own directory regardless of where it's installed — so the scripts travel
 with it:
 
-- **Personal:** copy/symlink this directory into `~/.claude/skills/draw-diagram/`.
-- **Project:** place it under `.claude/skills/draw-diagram/`.
-- **Plugin:** ship it under a plugin's `skills/` directory.
+**Install the built subset, not this directory.** `./build.sh` assembles `SKILL.md`
+plus the shipped `references/` into `dist/draw-diagram/`; this source tree also holds
+tests and other dev-only material that should not travel. It is deliberately
+kept out of `~/.claude/skills/` so the skill never auto-triggers while it is being
+worked on.
+
+- **Personal:** `./build.sh` then copy `dist/draw-diagram/` to `~/.claude/skills/draw-diagram/`.
+- **Project:** `./build.sh /path/to/project` installs into that repo's `.claude/skills/draw-diagram/`.
+- **Plugin (this repo):** rebuild into `../skills/draw-diagram/` — see
+  [`../README.md`](../README.md). Users then get it via
+  `/plugin install draw-diagram@claude-goodies`.
 
 The `allowed-tools` declaration in `SKILL.md`'s frontmatter pre-approves the
 commands the skill runs (`d2`, `python3`, `uv`, a rasterizer), so they don't
