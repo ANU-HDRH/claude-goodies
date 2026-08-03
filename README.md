@@ -99,8 +99,9 @@ including how to rebuild the shipped subset and re-vendor it into a consuming re
 
 ### Plugin sources
 
-- **draw-diagram** — vendored from `~/innovation/d2diag`. This repo is the one place
-  it lives; edit it here, under `_source/`, then rebuild the shipped subset.
+- **draw-diagram** — originally developed in a standalone working repo. **This repo is
+  now the one place it lives**; edit it here, under `_source/`, then rebuild the shipped
+  subset.
 - **d2-diagrams** — the earlier D2-only plugin, kept for anyone who wants D2 alone.
 
 ---
