@@ -264,7 +264,7 @@ with it:
 
 **Install the built subset, not this directory.** `./build.sh` assembles `SKILL.md`
 plus the shipped `references/` into `dist/draw-diagram/`; this source tree also holds
-tests, fixtures, and dev-only references that should not travel. It is deliberately
+tests and other dev-only material that should not travel. It is deliberately
 kept out of `~/.claude/skills/` so the skill never auto-triggers while it is being
 worked on.
 
