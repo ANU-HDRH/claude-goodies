@@ -1,10 +1,7 @@
 # d2-diagrams (plugin)
 
-This is the **canonical home** for the d2-diagrams skill, consolidated here from a
-standalone working repo so it lives in one place.
-
-> Looking for Mermaid or PlantUML as well? Use the `draw-diagram` plugin — it is the
-> canonical, multi-tool version of this skill. This one stays for D2 alone.
+This is the **canonical home** for the d2-diagrams skill — vendored here from
+`~/innovation/d2diag` so it lives in one place.
 
 ## Layout
 
