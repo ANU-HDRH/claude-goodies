@@ -405,8 +405,10 @@ domains onto generic category slots**.
 
   ```python
   from glyphs import DOMAINS, SCHEMES     # never a literal "#cce5ff" below
-  fill = DOMAINS["admin"]["fill"]         # a shared, cross-diagram concept
-  fill = SCHEMES["scheme2"]["fill"]       # vocabulary local to this diagram
+  fill = DOMAINS["admin"]["fill"]         # a reusable domain, named in tokens.json
+
+  LEGACY = SCHEMES["scheme4"]             # a LOCAL domain: this diagram names it
+  fill = LEGACY["fill"]                   #   the binding IS the name
   ```
 
 - **`references/palette.{d2,mmd,css,puml,c4.puml}`** — one palette per format,

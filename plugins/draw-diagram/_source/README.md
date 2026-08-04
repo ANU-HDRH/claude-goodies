@@ -98,7 +98,7 @@ every generated file below updates together.
 `tokens.json` holds three things:
 
 - **`schemes`** — coordinated colour sets `scheme1..scheme6` (+ `external`, `neutral`),
-  plus an optional project-supplied `domains` layer naming concepts against a scheme. A
+  plus an optional project-supplied `domains` layer holding the REUSABLE domain names. A
   diagram tags a domain where the concept recurs, or a scheme where it does not; that choice is its *only* styling
   choice.
 - **`roles`** — named semantic kinds (`svc`, `actor`, `decision`, `store`, `queue`,

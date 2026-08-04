@@ -207,46 +207,64 @@ diagram, not from where you run `d2`.
 **Grouping colour: domains and schemes.** Beside the role classes (`svc`, `store`,
 `actor`) the palette carries a second axis for colouring *groups*. A **scheme**
 (`scheme1`, `scheme2`, …) is one coordinated identity — fill, stroke, text, and a
-`tint` for an enclosing frame — and its name carries no meaning. A **domain**
-(`admin`, `repository`) names a recurring concept and points at a scheme, so both
-render the same colour and cannot drift apart.
+`tint` for an enclosing frame — and its name carries no meaning on its own. A
+**domain** gives a scheme a name that does.
 
-Which to tag:
+Domains come in two kinds, and the difference is only *where the name is declared*:
 
-- **A domain**, where the concept recurs across diagrams. That is the payoff: a
-  reader who learns a colour on one diagram can rely on it on the next.
-- **A scheme**, for vocabulary local to a single diagram. Give that diagram a legend
-  saying what the colour means there, since nothing else will.
+- A **local domain** is declared in the diagram file itself (`.puml`, `.d2`, `.mmd`).
+  Its meaning is scoped to that diagram, and nothing outside it knows the name.
+- A **reusable domain** is declared once in `tokens.json`, so every diagram in the
+  project can tag it and a reader can carry the colour between them.
 
-**A name earns a place in `domains` once it is tagged in more than one diagram.**
-Until then it stays local. Reuse is what justifies centralising, and it is a fact you
-can grep rather than a judgement call — so the shared vocabulary never fills up with
-names only one diagram ever used.
+Both render identically. Start local; promote only when a name has earned it.
 
-For a local name that reads better than a bare scheme, declare a tag against the
-per-scheme variables the C4 palette emits, so no colour is copied into the diagram:
+**Name a local domain after what the diagram already calls the thing.** The label is
+usually sitting right there in the source, so take it rather than inventing a word:
 
 ```
-AddElementTag("legacy", $bgColor=$SCHEME4_BG, $fontColor=$SCHEME4_FG, $borderColor=$SCHEME4_LN)
+$DOMAIN("legacy", "scheme4")
 System_Boundary(old, "Legacy Systems", "Legacy", $tags="legacy")
 ```
 
-**Pick a local name that is not already taken.** Every name in the palette shares one
-namespace: roles (`svc`, `store`, `gate`, …), edge kinds, schemes, and domains. The
-generated `roles.md` tables all four, so check there before inventing one. A name that
-collides is not a hard error — it silently resolves to the wrong thing — so this is
-worth ten seconds. `gate` looks like a fine word for a local grouping and is already a
-role.
+One line, and the same shape a reusable domain has in `tokens.json`
+(`{"legacy": {"scheme": "scheme4"}}`) — a name and the scheme it points at. It registers
+the name as both an element tag and a tinted boundary tag, so a local domain behaves
+exactly as a reusable one does. A mistyped *scheme* is a hard PlantUML error, unlike a
+mistyped *tag*, which renders silently unstyled.
 
-**A diagram tagging schemes directly needs a legend.** A domain carries its meaning
-across diagrams; a bare scheme means nothing outside the one diagram that used it, so
-say what it means there. Note `glyphs.legend()` defaults its title to
-`"Legend — colour = domain"`, which is wrong on such a diagram — override it.
+`"Legacy Systems"` is the boundary's own label, so `legacy` is the tag — the name, the
+label, and the element id agree, and a reader needs no key to connect them. Prefer the
+diagram's own vocabulary (a C4 boundary label or `$type`, a D2 object name, a Mermaid
+subgraph title) over a generic word. D2: `vars: { legacy: scheme4 }` then
+`class: ${legacy}`. Mermaid: tag the scheme directly and render with
+`mmdc -C palette.css`, which keeps colour out of the `.mmd` entirely.
 
-D2 does the same with `vars: { legacy: scheme4 }` then `class: ${legacy}`. In Mermaid,
-tag the scheme directly and render with `mmdc -C palette.css`, which keeps colour out
-of the `.mmd` entirely. Every name, domain and scheme alike, is listed with its
-per-tool syntax in the generated `roles.md`.
+**Check the name is not already taken.** Roles, edge kinds, schemes, and reusable
+domains share one namespace, and a collision is not an error — it silently resolves to
+the wrong thing. The generated `roles.md` tables all four, so look before inventing.
+`gate` reads like a fine word for a local grouping and is already a role.
+
+**Promotion to a reusable domain takes three things, not just a second sighting:**
+
+1. **The same concept, not merely the same word.** Two diagrams using "source" for
+   unrelated ideas must stay local; promoting would fuse two meanings under one colour.
+2. **More than one diagram genuinely needs it**, so there is a cross-diagram promise to
+   keep. A single diagram has nothing to be consistent with.
+3. **A reader moving between those diagrams benefits from the colour holding.** If the
+   colour carrying over would tell them nothing, the name is local vocabulary that
+   happens to repeat.
+
+All three, or it stays local. Reuse alone is too loose a test: it would fill
+`tokens.json` with coincidences and quietly unify concepts that only share a word.
+
+**A diagram using local domains needs a legend.** A reusable domain carries its meaning
+across diagrams; a local one means nothing outside the file that declared it, so say
+what it means there. Note `glyphs.legend()` defaults its title to
+`"Legend — colour = domain"`, which overclaims on such a diagram — override it.
+
+Every name, reusable domain and scheme alike, is listed with its per-tool syntax in the
+generated `roles.md`.
 
 This is what "applying the house style" means: the source *uses* the house
 classes, never a repaint after rendering. The only cost is a small per-node

@@ -20,31 +20,12 @@ AddElementTag("scheme4", $bgColor="#fef3c7", $fontColor="#7c2d12", $borderColor=
 AddElementTag("scheme5", $bgColor="#ede9fe", $fontColor="#4c1d95", $borderColor="#6d28d9")
 AddElementTag("scheme6", $bgColor="#e0e7ff", $fontColor="#312e81", $borderColor="#4338ca")
 AddElementTag("external", $bgColor="#eceff3", $fontColor="#374151", $borderColor="#6b7280")
-' --- per-scheme variables, for declaring a diagram-LOCAL named tag (see roles.md) ---
-!$SCHEME1_BG = "#cce5ff"
-!$SCHEME1_FG = "#1f4b6e"
-!$SCHEME1_LN = "#4682b4"
-!$SCHEME1_TINT = "#eef5fd"
-!$SCHEME2_BG = "#ffe4e1"
-!$SCHEME2_FG = "#7a0e0e"
-!$SCHEME2_LN = "#8b0000"
-!$SCHEME2_TINT = "#fdf0ef"
-!$SCHEME3_BG = "#c9f7c9"
-!$SCHEME3_FG = "#0b5c0b"
-!$SCHEME3_LN = "#1f8b1f"
-!$SCHEME3_TINT = "#eefdf0"
-!$SCHEME4_BG = "#fef3c7"
-!$SCHEME4_FG = "#7c2d12"
-!$SCHEME4_LN = "#b45309"
-!$SCHEME4_TINT = "#fffbeb"
-!$SCHEME5_BG = "#ede9fe"
-!$SCHEME5_FG = "#4c1d95"
-!$SCHEME5_LN = "#6d28d9"
-!$SCHEME5_TINT = "#f5f3ff"
-!$SCHEME6_BG = "#e0e7ff"
-!$SCHEME6_FG = "#312e81"
-!$SCHEME6_LN = "#4338ca"
-!$SCHEME6_TINT = "#eef2ff"
+' --- declare a LOCAL domain: $DOMAIN("legacy", "scheme4") ---
+!$SCHEMES = {"scheme1":{"bg":"#cce5ff","fg":"#1f4b6e","ln":"#4682b4","tint":"#eef5fd"},"scheme2":{"bg":"#ffe4e1","fg":"#7a0e0e","ln":"#8b0000","tint":"#fdf0ef"},"scheme3":{"bg":"#c9f7c9","fg":"#0b5c0b","ln":"#1f8b1f","tint":"#eefdf0"},"scheme4":{"bg":"#fef3c7","fg":"#7c2d12","ln":"#b45309","tint":"#fffbeb"},"scheme5":{"bg":"#ede9fe","fg":"#4c1d95","ln":"#6d28d9","tint":"#f5f3ff"},"scheme6":{"bg":"#e0e7ff","fg":"#312e81","ln":"#4338ca","tint":"#eef2ff"}}
+!procedure $DOMAIN($name, $scheme)
+AddElementTag($name, $bgColor=$SCHEMES[$scheme].bg, $fontColor=$SCHEMES[$scheme].fg, $borderColor=$SCHEMES[$scheme].ln)
+AddBoundaryTag($name, $bgColor=$SCHEMES[$scheme].tint, $fontColor=$SCHEMES[$scheme].fg, $borderColor=$SCHEMES[$scheme].ln)
+!endprocedure
 AddBoundaryTag("scheme1", $bgColor="#eef5fd", $fontColor="#1f4b6e", $borderColor="#4682b4")
 AddBoundaryTag("scheme2", $bgColor="#fdf0ef", $fontColor="#7a0e0e", $borderColor="#8b0000")
 AddBoundaryTag("scheme3", $bgColor="#eefdf0", $fontColor="#0b5c0b", $borderColor="#1f8b1f")

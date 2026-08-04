@@ -127,7 +127,8 @@ diagram invents its own colours:
 
 - **`tokens.json`** — the single source of truth: `schemes` (`scheme1..schemeN`, each
   a coordinated fill/stroke/text/tint), an optional project-supplied `domains` layer
-  naming recurring concepts against a scheme, an `external` style, and `neutral`
+  holding the REUSABLE domain names (a local domain is declared in the diagram file
+  instead), an `external` style, and `neutral`
   (text, edges, surfaces, borders). Shared by every diagram in the repo.
 - **`palette.d2` / `palette.mmd` / `palette.css` / `palette.puml` / `palette.c4.puml`**
   — all generated from it by **`build-style.py`** (one palette per renderer, so every
@@ -136,7 +137,7 @@ diagram invents its own colours:
   the `.mmd` colour-free and render with `mmdc -C palette.css` (nodes just carry
   `class n admin`; subgraphs `frame` / `frame-<name>`). PlantUML: `!include palette.puml`
   + `<<admin>>`; or, for the box+person-icon form, C4-PlantUML `!include palette.c4.puml`
-  + `$tags="admin"`.
+  + `$tags="admin"`. A local domain: `$DOMAIN("legacy", "scheme4")`, then tag it.
 - **SVG generators** (`presentation.py`) load `tokens.json` directly and use only
   its values — **never a hex literal in the `.py`**, and never in the `.d2`
   either (the semantic source carries no styling). A generator's one styling line

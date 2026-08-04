@@ -8,9 +8,9 @@ this directory to sys.path and does `from glyphs import ...`, so every render dr
 the IDENTICAL glyphs (notably the person icon) and they change in one place.
 
 Colour is passed IN as a resolved style dict `{fill, stroke, text}`. Take it from
-`DOMAINS[name]` where tokens.json defines a domain (the shared, cross-diagram
-vocabulary), from `SCHEMES[name]` for vocabulary local to one diagram, or `EXT` for
-something outside the system. A generator no longer keeps its own domain-to-colour
+`DOMAINS[name]` for a REUSABLE domain (declared in tokens.json, so its colour holds
+across every diagram), from `SCHEMES[name]` when the grouping is local to this diagram,
+or `EXT` for something outside the system. A generator no longer keeps its own domain-to-colour
 map: that mapping lives once in tokens.json. Edges reference a marker `id="a"` that the
 generator defines in its <defs> (see edge()). Pure stdlib.
 """

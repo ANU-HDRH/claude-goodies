@@ -236,18 +236,19 @@ c4.append("' --- role/domain tags (pass via $tags=\"...\"; these are the intende
 for n, c in paints.items():
     c4.append(f'AddElementTag("{n}", $bgColor="{c["fill"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 c4.append(f'AddElementTag("external", $bgColor="{ext["fill"]}", $fontColor="{ext["text"]}", $borderColor="{ext["stroke"]}")')
-# Per-scheme colour variables. A diagram with vocabulary local to itself declares its own
-# named tag against these, so the name is meaningful at the point of use and no hex is
-# copied into the diagram:
-#   AddElementTag("legacy", $bgColor=$SCHEME1_BG, $fontColor=$SCHEME1_FG, $borderColor=$SCHEME1_LN)
-#   System_Boundary(old, "Legacy", "Legacy", $tags="legacy")   ' uses $SCHEME1_TINT if tinted
-c4.append("' --- per-scheme variables, for declaring a diagram-LOCAL named tag (see roles.md) ---")
-for n, c in schemes.items():
-    u = n.upper()
-    c4.append(f'!${u}_BG = "{c["fill"]}"')
-    c4.append(f'!${u}_FG = "{c["text"]}"')
-    c4.append(f'!${u}_LN = "{c["stroke"]}"')
-    c4.append(f'!${u}_TINT = "{c["tint"]}"')
+# The scheme table as preprocessor JSON, plus ONE generic procedure. Declaring a LOCAL
+# domain is then `$DOMAIN("legacy", "scheme4")` — the same shape a reusable domain has in
+# tokens.json (`{"legacy": {"scheme": "scheme4"}}`), with the scheme named rather than
+# baked into an identifier. It registers the name as both an element tag and a tinted
+# boundary tag, so a local domain behaves exactly as a reusable one does.
+c4.append("' --- declare a LOCAL domain: $DOMAIN(\"legacy\", \"scheme4\") ---")
+_tbl = {n: {"bg": c["fill"], "fg": c["text"], "ln": c["stroke"], "tint": c["tint"]}
+        for n, c in schemes.items()}
+c4.append("!$SCHEMES = " + json.dumps(_tbl, separators=(",", ":")))
+c4.append("!procedure $DOMAIN($name, $scheme)")
+c4.append('AddElementTag($name, $bgColor=$SCHEMES[$scheme].bg, $fontColor=$SCHEMES[$scheme].fg, $borderColor=$SCHEMES[$scheme].ln)')
+c4.append('AddBoundaryTag($name, $bgColor=$SCHEMES[$scheme].tint, $fontColor=$SCHEMES[$scheme].fg, $borderColor=$SCHEMES[$scheme].ln)')
+c4.append("!endprocedure")
 # Category BOUNDARY tags: same domain colour as the element tag but the pale
 # `tint` fill, so a System_Boundary($tags="admin") reads as a domain-tinted frame
 # — the boundary colour lives here in the house style, never baked into a .puml.
