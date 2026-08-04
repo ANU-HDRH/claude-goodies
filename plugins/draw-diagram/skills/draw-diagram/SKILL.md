@@ -231,6 +231,18 @@ AddElementTag("legacy", $bgColor=$SCHEME4_BG, $fontColor=$SCHEME4_FG, $borderCol
 System_Boundary(old, "Legacy Systems", "Legacy", $tags="legacy")
 ```
 
+**Pick a local name that is not already taken.** Every name in the palette shares one
+namespace: roles (`svc`, `store`, `gate`, …), edge kinds, schemes, and domains. The
+generated `roles.md` tables all four, so check there before inventing one. A name that
+collides is not a hard error — it silently resolves to the wrong thing — so this is
+worth ten seconds. `gate` looks like a fine word for a local grouping and is already a
+role.
+
+**A diagram tagging schemes directly needs a legend.** A domain carries its meaning
+across diagrams; a bare scheme means nothing outside the one diagram that used it, so
+say what it means there. Note `glyphs.legend()` defaults its title to
+`"Legend — colour = domain"`, which is wrong on such a diagram — override it.
+
 D2 does the same with `vars: { legacy: scheme4 }` then `class: ${legacy}`. In Mermaid,
 tag the scheme directly and render with `mmdc -C palette.css`, which keeps colour out
 of the `.mmd` entirely. Every name, domain and scheme alike, is listed with its
