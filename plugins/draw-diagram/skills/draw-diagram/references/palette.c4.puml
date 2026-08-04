@@ -1,5 +1,5 @@
 ' GENERATED from tokens.json by build-style.py — do not hand-edit.
-' With C4_Container.puml included, !include this then pass $tags="admin" to Person()/Container()/etc.
+' With C4_Container.puml included, !include this then pass $tags="scheme1" (or a domain name) to Person()/Container()/etc.
 ' C4 Person() draws a coloured BOX WITH A PERSON ICON inside — the house 'actor-card' form, natively.
 ' --- house defaults for UNtagged elements (override C4 stock blue) ---
 UpdateElementStyle("person", $bgColor="#f1f5f9", $fontColor="#1e293b", $borderColor="#475569")

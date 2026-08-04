@@ -1,5 +1,5 @@
 ' GENERATED from tokens.json by build-style.py — do not hand-edit.
-' !include this file, then tag elements with the matching stereotype: rectangle "X" <<admin>>
+' !include this file, then tag elements with the matching stereotype: rectangle "X" <<scheme1>>
 <style>
   .scheme1 { BackgroundColor #cce5ff; LineColor #4682b4; FontColor #1f4b6e; }
   .scheme2 { BackgroundColor #ffe4e1; LineColor #8b0000; FontColor #7a0e0e; }

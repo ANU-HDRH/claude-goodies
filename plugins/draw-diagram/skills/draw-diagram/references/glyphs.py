@@ -42,7 +42,15 @@ if "schemes" not in TOK and "categories" in TOK:
 FONT, N, SCHEMES, EXT = TOK["font"], TOK["neutral"], TOK["schemes"], TOK["external"]
 # Domains pre-resolved to their scheme's colours, so a generator reads DOMAINS["admin"]
 # instead of carrying its own {"admin": "scheme1"} dict. One mapping, in tokens.json.
-DOMAINS = {n: SCHEMES[s["scheme"]] for n, s in (TOK.get("domains") or {}).items()}
+DOMAINS = {}
+for _n, _s in (TOK.get("domains") or {}).items():
+    _target = _s.get("scheme")
+    if _target not in SCHEMES:
+        raise SystemExit(
+            f"tokens.json: domain '{_n}' references scheme '{_target}', which is not "
+            f"defined. Known schemes: {', '.join(SCHEMES)}."
+        )
+    DOMAINS[_n] = SCHEMES[_target]
 EDGES = TOK.get("edges", {})   # edge roles (human/publish/serve/flow/...): stroke, width, dash
 
 

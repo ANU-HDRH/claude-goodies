@@ -1,6 +1,6 @@
 /* GENERATED from tokens.json by build-style.py — do not hand-edit. */
-/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> admin` (or `:::admin`);
-   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-admin` (tinted). */
+/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> scheme1` (or `:::scheme1`);
+   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-scheme1` (tinted). */
 .scheme1 rect, .scheme1 polygon, .scheme1 path { fill:#cce5ff !important; stroke:#4682b4 !important; }
 .scheme1 .nodeLabel, .scheme1 span, .scheme1 p { color:#1f4b6e !important; }
 .scheme2 rect, .scheme2 polygon, .scheme2 path { fill:#ffe4e1 !important; stroke:#8b0000 !important; }

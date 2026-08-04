@@ -38,8 +38,9 @@ A name earns a place in `domains` once it is tagged in more than one diagram.
 
 A frame tinted to match: D2 `class: scheme1-store` for a datastore;
 Mermaid `class <id> frame-<name>`; C4 `System_Boundary(..., $tags="<name>")`.
-For a diagram-local name, declare it against the per-scheme variables the C4 palette
-emits (`$SCHEME1_BG` and friends) rather than copying hex into the diagram.
+Declare a LOCAL domain with the procedure the C4 palette emits, naming a scheme:
+`$DOMAIN("legacy", "scheme4")`, then tag it. D2: `vars: { legacy: scheme4 }` then
+`class: ${legacy}`. Never copy hex into a diagram.
 
 
 Edge roles (colour a connection):

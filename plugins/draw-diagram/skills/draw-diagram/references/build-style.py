@@ -130,7 +130,7 @@ def write(name, content):
 # ---- D2 ----
 d2 = ["# GENERATED from tokens.json by build-style.py — do not hand-edit.",
       "# Import with `...@palette`, then tag a node with a domain or a scheme:",
-      "#   `plan: Plan { class: admin }`   (domain)   `x: X { class: scheme2 }`   (scheme)",
+      "#   `x: X { class: scheme1 }`  — a domain name works the same way where one is defined.",
       "# Add `-store` for a datastore (double border).", "", "classes: {"]
 def d2cls(n, c, store=False):
     r, db = (6, "; double-border: true") if store else (8, "")
@@ -145,7 +145,7 @@ write("palette.d2", "\n".join(d2) + "\n")
 
 # ---- Mermaid ----
 mmd = ["%% GENERATED from tokens.json by build-style.py — do not hand-edit.",
-       "%% Paste these classDef lines into a flowchart, then tag nodes: `class plan admin` or `plan:::admin`."]
+       "%% Paste these classDef lines into a flowchart, then tag nodes: `class x scheme1` or `x:::scheme1`."]
 for n, c in paints.items():
     mmd.append(f"classDef {n} fill:{c['fill']},stroke:{c['stroke']},color:{c['text']};")
 mmd.append(f"classDef external fill:{ext['fill']},stroke:{ext['stroke']},color:{ext['text']},stroke-dasharray:4 3;")
@@ -162,8 +162,8 @@ write("palette.mmd", "\n".join(mmd) + "\n")
 
 # ---- Mermaid external stylesheet (mmdc -C palette.css; no classDef pasted into the .mmd) ----
 css = ["/* GENERATED from tokens.json by build-style.py — do not hand-edit. */",
-       "/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> admin` (or `:::admin`);",
-       "   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-admin` (tinted). */"]
+       "/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> scheme1` (or `:::scheme1`);",
+       "   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-scheme1` (tinted). */"]
 def css_node(sel, c, dash=False):
     # descendant (not child `>`) selector: mermaid nests the shape element at
     # different depths per shape (stadium/pill vs rect vs cylinder), so `>` misses some.
@@ -191,7 +191,7 @@ write("palette.css", "\n".join(css) + "\n")
 
 # ---- PlantUML (plain: <style> by stereotype) ----
 pu = ["' GENERATED from tokens.json by build-style.py — do not hand-edit.",
-      "' !include this file, then tag elements with the matching stereotype: rectangle \"X\" <<admin>>",
+      "' !include this file, then tag elements with the matching stereotype: rectangle \"X\" <<scheme1>>",
       "<style>"]
 for n, c in paints.items():
     pu.append(f"  .{n} {{ BackgroundColor {c['fill']}; LineColor {c['stroke']}; FontColor {c['text']}; }}")
@@ -208,7 +208,7 @@ write("palette.puml", "\n".join(pu) + "\n")
 
 # ---- C4-PlantUML (AddElementTag; gives box+person-icon via Person(), natively) ----
 c4 = ["' GENERATED from tokens.json by build-style.py — do not hand-edit.",
-      "' With C4_Container.puml included, !include this then pass $tags=\"admin\" to Person()/Container()/etc.",
+      "' With C4_Container.puml included, !include this then pass $tags=\"scheme1\" (or a domain name) to Person()/Container()/etc.",
       "' C4 Person() draws a coloured BOX WITH A PERSON ICON inside — the house 'actor-card' form, natively."]
 
 # House DEFAULTS: retag the C4 stock element styles so an UNTAGGED element renders
@@ -250,7 +250,7 @@ c4.append('AddElementTag($name, $bgColor=$SCHEMES[$scheme].bg, $fontColor=$SCHEM
 c4.append('AddBoundaryTag($name, $bgColor=$SCHEMES[$scheme].tint, $fontColor=$SCHEMES[$scheme].fg, $borderColor=$SCHEMES[$scheme].ln)')
 c4.append("!endprocedure")
 # Category BOUNDARY tags: same domain colour as the element tag but the pale
-# `tint` fill, so a System_Boundary($tags="admin") reads as a domain-tinted frame
+# `tint` fill, so a System_Boundary($tags="scheme1") reads as a tinted frame
 # — the boundary colour lives here in the house style, never baked into a .puml.
 for n, c in paints.items():
     c4.append(f'AddBoundaryTag("{n}", $bgColor="{c["tint"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
@@ -360,8 +360,9 @@ for n, c in paints.items():
 rm += ["",
        "A frame tinted to match: D2 `class: " + next(iter(paints)) + "-store` for a datastore;",
        "Mermaid `class <id> frame-<name>`; C4 `System_Boundary(..., $tags=\"<name>\")`.",
-       "For a diagram-local name, declare it against the per-scheme variables the C4 palette",
-       "emits (`$SCHEME1_BG` and friends) rather than copying hex into the diagram.", ""]
+       "Declare a LOCAL domain with the procedure the C4 palette emits, naming a scheme:",
+       "`$DOMAIN(\"legacy\", \"scheme4\")`, then tag it. D2: `vars: { legacy: scheme4 }` then",
+       "`class: ${legacy}`. Never copy hex into a diagram.", ""]
 rm += ["", "Edge roles (colour a connection):", "",
        "| Edge | stroke | D2 | Mermaid | PlantUML (C4) |", "|---|---|---|---|---|"]
 for n, spec in edges.items():
