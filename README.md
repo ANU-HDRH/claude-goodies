@@ -8,12 +8,8 @@ It currently ships:
 
 | Plugin         | What it is                                                                                   | Status |
 |----------------|----------------------------------------------------------------------------------------------|--------|
-| `draw-diagram` | Diagrams as code in **D2, Mermaid, or PlantUML**, one shared house style, a checked SVG out.  | ready  |
-| `d2-diagrams`  | The original **D2-only** skill. Still here for anyone who wants D2 alone.                     | ready  |
-
-`draw-diagram` is the one to reach for by default; it is the canonical home for the
-skill and spans all three tools. See
-[`plugins/draw-diagram/README.md`](plugins/draw-diagram/README.md).
+| [`draw-diagram`](plugins/draw-diagram/README.md) | Diagrams as code in **D2, Mermaid, or PlantUML**, one shared house style, a checked SVG out. | ready  |
+| [`d2-diagrams`](plugins/d2-diagrams/README.md)   | The original **D2-only** skill. Still here for anyone who wants D2 alone.                    | ready  |
 
 > **Note:** The **Bower spec-driven development (SDD) framework** used to be
 > distributed here. It has been removed from this marketplace — it better suits a

@@ -204,6 +204,38 @@ location**, not the working directory — so a diagram two directories below the
 shared `style.d2` imports it as `...@../../style`. Count the hops from the
 diagram, not from where you run `d2`.
 
+**Grouping colour: domains and schemes.** Beside the role classes (`svc`, `store`,
+`actor`) the palette carries a second axis for colouring *groups*. A **scheme**
+(`scheme1`, `scheme2`, …) is one coordinated identity — fill, stroke, text, and a
+`tint` for an enclosing frame — and its name carries no meaning. A **domain**
+(`admin`, `repository`) names a recurring concept and points at a scheme, so both
+render the same colour and cannot drift apart.
+
+Which to tag:
+
+- **A domain**, where the concept recurs across diagrams. That is the payoff: a
+  reader who learns a colour on one diagram can rely on it on the next.
+- **A scheme**, for vocabulary local to a single diagram. Give that diagram a legend
+  saying what the colour means there, since nothing else will.
+
+**A name earns a place in `domains` once it is tagged in more than one diagram.**
+Until then it stays local. Reuse is what justifies centralising, and it is a fact you
+can grep rather than a judgement call — so the shared vocabulary never fills up with
+names only one diagram ever used.
+
+For a local name that reads better than a bare scheme, declare a tag against the
+per-scheme variables the C4 palette emits, so no colour is copied into the diagram:
+
+```
+AddElementTag("legacy", $bgColor=$SCHEME4_BG, $fontColor=$SCHEME4_FG, $borderColor=$SCHEME4_LN)
+System_Boundary(old, "Legacy Systems", "Legacy", $tags="legacy")
+```
+
+D2 does the same with `vars: { legacy: scheme4 }` then `class: ${legacy}`. In Mermaid,
+tag the scheme directly and render with `mmdc -C palette.css`, which keeps colour out
+of the `.mmd` entirely. Every name, domain and scheme alike, is listed with its
+per-tool syntax in the generated `roles.md`.
+
 This is what "applying the house style" means: the source *uses* the house
 classes, never a repaint after rendering. The only cost is a small per-node
 call — is this a service, a store, an external system? — which is exactly the

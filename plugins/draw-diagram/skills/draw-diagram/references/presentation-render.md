@@ -45,13 +45,13 @@ PlantUML/D2), never baked into the improved source.
   missing". (D2 and PlantUML paint a solid page by default; Mermaid does not.)
 - **PlantUML** → `!include palette.puml` (a generated `<style>` block; supply its
   dir with `-Dplantuml.include.path=<skill>/references` so no path/colour sits in
-  the `.puml`) + stereotypes `<<cat1>>`, and `hide stereotype` so the tag styles
-  without printing «cat1». **Layout needs Graphviz/`dot`.** Without it PlantUML
+  the `.puml`) + stereotypes `<<admin>>`, and `hide stereotype` so the tag styles
+  without printing «admin». **Layout needs Graphviz/`dot`.** Without it PlantUML
   uses **Smetana** (`-Playout=smetana`) — a built-in fallback that renders but is
   *not* equivalent: weaker crossing-minimisation and ordering, so nested/multi-edge
   diagrams sprawl. Install `dot` for a polished native render; if you can't, don't
   ship the Smetana version — the committed `.puml.svg` (dot-rendered) is better.
-- **D2** → `...@palette` + `{ class: cat1 }` (or the generator loads `tokens.json`).
+- **D2** → `...@palette` + `{ class: admin }` (or the generator loads `tokens.json`).
 
 **Make native labels self-describing.** A bare node label ("Repository") wastes the
 native render. Put the C4 stereotype and the one-line description *into* the label
@@ -142,10 +142,10 @@ to register the house-colour tags. `-DRELATIVE_INCLUDE=1` makes the vendored
 `C4_*.puml` include their siblings (`C4_Context.puml`, `C4.puml`) from the local
 directory instead of fetching them from GitHub; this is what makes the render
 offline-capable. Pass a `$tags` value on each element: the generated palette offers
-generic grouping slots (`cat1..catN`) and, where the project defines them, semantic
+generic schemes (`scheme1..schemeN`) and, where the project defines them, semantic
 roles (`svc`, `store`, `system`, …). Pick whichever encodes the story. Colour often
 reads best as a GROUPING signal rather than an element-type one: give a source and
-its target the SAME slot (`plan` and the admin system it uses both `cat1`) so colour
+its target the SAME name (`plan` and the admin system it uses are both `admin`) so colour
 tells the connection at a glance. Check the project's `roles.md` for what is defined.
 
 **Improvement checklist** (C4 or any format):
@@ -396,27 +396,27 @@ the skill — NOT in a diagram folder — so *every* diagram across the whole re
 draws from the one palette. A diagram never defines a colour; it **maps its own
 domains onto generic category slots**.
 
-- **`references/tokens.json`** — generic slots `cat1..catN`, an `external`
+- **`references/tokens.json`** — `schemes` (`scheme1..schemeN`), optional `domains`, an `external`
   style, and `neutral` (ink, muted, edges, surfaces, borders — so no diagram
   needs its own greys either). A generator **loads it and uses only these
   values** — resolve it from the skill (`$CLAUDE_SKILL_DIR`, or the plugin cache),
   never copy hex into the `.py`. The generator's *only* styling line is the
-  domain→slot map:
+  domain name — the mapping lives in `tokens.json`, not in the generator:
 
   ```python
-  TOK = load_tokens_from_skill()          # never a literal "#cce5ff" below
-  CAT = {"admin": "cat1", "workspace": "cat2", "repository": "cat3"}  # this diagram's map
-  fill = TOK["categories"][CAT[dom]]["fill"]
+  from glyphs import DOMAINS, SCHEMES     # never a literal "#cce5ff" below
+  fill = DOMAINS["admin"]["fill"]         # a shared, cross-diagram concept
+  fill = SCHEMES["scheme2"]["fill"]       # vocabulary local to this diagram
   ```
 
 - **`references/palette.{d2,mmd,css,puml,c4.puml}`** — one palette per format,
   all generated from `tokens.json` by `build-style.py`, so every native render pulls
-  the same colours. D2: `...@palette` + `{ class: cat1 }`. Mermaid: keep the `.mmd`
-  colour-free and render with `mmdc -C palette.css` (nodes carry only `class n cat1`;
+  the same colours. D2: `...@palette` + `{ class: admin }`. Mermaid: keep the `.mmd`
+  colour-free and render with `mmdc -C palette.css` (nodes carry only `class n admin`;
   `palette.css` supplies the look, incl. `frame` for subgraphs) — inline
   `palette.mmd` `classDef`s are only for GitHub-inline viewing where `-C` can't be
-  passed. PlantUML: `!include palette.puml` + `<<cat1>>`, or C4-PlantUML
-  `palette.c4.puml` + `$tags="cat1"`. Re-run `build-style.py` after editing tokens
+  passed. PlantUML: `!include palette.puml` + `<<admin>>`, or C4-PlantUML
+  `palette.c4.puml` + `$tags="admin"`. Re-run `build-style.py` after editing tokens
   so no side drifts.
 
 (This is separate from `style.d2`'s role classes — `svc`/`actor`/`store`/… —
@@ -505,7 +505,7 @@ mistake as hard-coding hex. The primitives:
   the filled person icon, and the haloed text primitive.
 
 `d` is a resolved style dict `{fill, stroke, text}` — pass `TOK["roles"][name]` for a
-role-typed diagram or `TOK["categories"][catN]` for a domain-grouping one; glyphs
+role-typed diagram or `SCHEMES["schemeN"]` for a domain-grouping one; glyphs
 never maps domains itself. Shape = kind (hexagon = process, cloud = infra, cylinder =
 store, stack = multiple); colour = the role/domain; edge colour = the edge role. If a
 shape you need is genuinely missing, ADD it to `glyphs.py` (and re-vendor) rather than

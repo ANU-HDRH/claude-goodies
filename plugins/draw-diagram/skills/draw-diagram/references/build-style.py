@@ -2,15 +2,25 @@
 """Generate per-tool house-style palettes from tokens.json — the single source of
 truth for the shared, domain-agnostic colour palette.
 
-tokens.json holds generic category slots (cat1..catN), an external style, and
-neutrals. This emits the SAME palette for each renderer so one edit recolours
-everything — the "improve the source in its own format" step draws from here:
+tokens.json holds two layers, plus an external style and neutrals:
 
-  * palette.d2   — D2 classes:      `...@palette`  then  `{ class: cat1 }`
-  * palette.mmd  — Mermaid classDef: paste in,      then `class node cat1`  (or `:::cat1`)
+  * `schemes` — the colour layer. Each entry (scheme1..schemeN) is one coordinated
+    visual identity: `fill`, `stroke`, `text`, and `tint`, where `tint` is the same
+    identity applied to an enclosing frame. Names carry no meaning by design.
+  * `domains` — the semantic layer, optional and project-specific. Each entry names
+    a recurring concept and points at a scheme: `{"admin": {"scheme": "scheme1"}}`.
+    A domain is a REFERENCE, never its own colour, so the two cannot drift.
+
+Both layers are emitted identically, so a diagram tags whichever reads better —
+`$tags="admin"` where the concept recurs across diagrams, `$tags="scheme2"` for
+vocabulary local to one diagram. This emits the SAME palette for each renderer so
+one edit recolours everything:
+
+  * palette.d2   — D2 classes:      `...@palette`  then  `{ class: admin }`
+  * palette.mmd  — Mermaid classDef: paste in,      then `class node admin`  (or `:::admin`)
   * palette.css  — Mermaid EXTERNAL stylesheet: `mmdc -C palette.css` (no classDef pasted;
-                   the .mmd just tags nodes `class node cat1` and carries zero colour)
-  * palette.puml — PlantUML <style>: `!include palette.puml`, then `<<cat1>>`
+                   the .mmd just tags nodes `class node admin` and carries zero colour)
+  * palette.puml — PlantUML <style>: `!include palette.puml`, then `<<admin>>`
 
 SVG generators instead load tokens.json directly. Re-run this after editing
 tokens.json so every palette (and every diagram that imports one) stays in sync.
@@ -39,31 +49,59 @@ if _positional:
     outdir = _positional[0]
 with open(tokens_path, encoding="utf-8") as _tf:
     tok = json.load(_tf)
-cats = tok["categories"]
+if "schemes" not in tok and "categories" in tok:
+    sys.exit(
+        f"{tokens_path}: this tokens.json still uses the old `categories` key.\n"
+        "Rename it to `schemes`, rename its entries to scheme1..schemeN, and rename any\n"
+        "`slot` reference key to `scheme`. Domain names move to a new `domains` section."
+    )
+schemes = tok["schemes"]
+domains = tok.get("domains", {})
 ext = tok["external"]
 neu = tok["neutral"]
 roles = tok.get("roles", {})
 edges = tok.get("edges", {})
 sm = tok.get("state_machine", {})
 
+# Fail loudly on a domain pointing at a scheme that does not exist. Silence here would
+# surface as an untagged element much later — an unknown tag renders with no colour and
+# no warning in every one of the three tools.
+for _name, _spec in domains.items():
+    _target = _spec.get("scheme")
+    if _target not in schemes:
+        sys.exit(
+            f"{tokens_path}: domain '{_name}' references scheme '{_target}', which is not "
+            f"defined. Known schemes: {', '.join(schemes)}."
+        )
+
+# Every scheme, plus every domain resolved to its scheme's colours. The emit loops below
+# iterate over this, so a domain gets exactly what a scheme gets in each of the five
+# palettes — one colour, two names, and no second definition to drift.
+paints = {**schemes, **{n: schemes[s["scheme"]] for n, s in domains.items()}}
+
+
+def _ref(spec):
+    """Resolve a `scheme` reference (never drifts) against schemes, or `external`."""
+    return ext if spec["scheme"] == "external" else schemes[spec["scheme"]]
+
 
 def rcol(spec):
-    """(fill, stroke, text) for a role — from a `slot` reference (never drifts) or explicit."""
-    if "slot" in spec:
-        s = ext if spec["slot"] == "external" else cats[spec["slot"]]
+    """(fill, stroke, text) for a role — from a `scheme` reference or explicit colours."""
+    if "scheme" in spec:
+        s = _ref(spec)
         return s["fill"], s["stroke"], s["text"]
     return spec["fill"], spec["stroke"], spec["text"]
 
 
 def ecol(spec):
-    return cats[spec["slot"]]["stroke"] if "slot" in spec else spec["stroke"]
+    return _ref(spec)["stroke"] if "scheme" in spec else spec["stroke"]
 
 
 def smcol(spec):
     """(fill, stroke, text) for a state-machine role. Like rcol, but the pseudostate
     dots (initial/final) carry no label, so text defaults to the stroke."""
-    if "slot" in spec:
-        s = ext if spec["slot"] == "external" else cats[spec["slot"]]
+    if "scheme" in spec:
+        s = _ref(spec)
         return s["fill"], s["stroke"], s["text"]
     return spec["fill"], spec["stroke"], spec.get("text", spec["stroke"])
 
@@ -91,13 +129,14 @@ def write(name, content):
 
 # ---- D2 ----
 d2 = ["# GENERATED from tokens.json by build-style.py — do not hand-edit.",
-      "# Import with `...@palette`, then map domains onto slots: `plan: Plan { class: cat1 }`.",
+      "# Import with `...@palette`, then tag a node with a domain or a scheme:",
+      "#   `plan: Plan { class: admin }`   (domain)   `x: X { class: scheme2 }`   (scheme)",
       "# Add `-store` for a datastore (double border).", "", "classes: {"]
 def d2cls(n, c, store=False):
     r, db = (6, "; double-border: true") if store else (8, "")
     return (f'  {n}: {{ shape: rectangle; style: {{ fill: "{c["fill"]}"; stroke: "{c["stroke"]}"; '
             f'font-color: "{c["text"]}"; border-radius: {r}{db} }} }}')
-for n, c in cats.items():
+for n, c in paints.items():
     d2 += [d2cls(n, c), d2cls(n + "-store", c, True)]
 d2.append(f'  external: {{ shape: rectangle; style: {{ fill: "{ext["fill"]}"; '
           f'stroke: "{ext["stroke"]}"; font-color: "{ext["text"]}"; border-radius: 8; stroke-dash: 4 }} }}')
@@ -106,8 +145,8 @@ write("palette.d2", "\n".join(d2) + "\n")
 
 # ---- Mermaid ----
 mmd = ["%% GENERATED from tokens.json by build-style.py — do not hand-edit.",
-       "%% Paste these classDef lines into a flowchart, then tag nodes: `class plan cat1` or `plan:::cat1`."]
-for n, c in cats.items():
+       "%% Paste these classDef lines into a flowchart, then tag nodes: `class plan admin` or `plan:::admin`."]
+for n, c in paints.items():
     mmd.append(f"classDef {n} fill:{c['fill']},stroke:{c['stroke']},color:{c['text']};")
 mmd.append(f"classDef external fill:{ext['fill']},stroke:{ext['stroke']},color:{ext['text']},stroke-dasharray:4 3;")
 mmd.append("%% --- named roles (semantic; colour only — pick the node shape via syntax, see roles.md) ---")
@@ -123,8 +162,8 @@ write("palette.mmd", "\n".join(mmd) + "\n")
 
 # ---- Mermaid external stylesheet (mmdc -C palette.css; no classDef pasted into the .mmd) ----
 css = ["/* GENERATED from tokens.json by build-style.py — do not hand-edit. */",
-       "/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> cat1` (or `:::cat1`);",
-       "   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-cat1` (tinted). */"]
+       "/* Mermaid: render with `mmdc -C palette.css` and tag nodes `class <id> admin` (or `:::admin`);",
+       "   the .mmd then carries NO colour. Subgraphs: `class <id> frame` (neutral) or `frame-admin` (tinted). */"]
 def css_node(sel, c, dash=False):
     # descendant (not child `>`) selector: mermaid nests the shape element at
     # different depths per shape (stadium/pill vs rect vs cylinder), so `>` misses some.
@@ -132,12 +171,12 @@ def css_node(sel, c, dash=False):
     return (f".{sel} rect, .{sel} polygon, .{sel} path "
             f"{{ fill:{c['fill']} !important; stroke:{c['stroke']} !important{d}; }}\n"
             f".{sel} .nodeLabel, .{sel} span, .{sel} p {{ color:{c['text']} !important; }}")
-for n, c in cats.items():
+for n, c in paints.items():
     css.append(css_node(n, c))
 css.append(css_node("external", ext, dash=True))
 css.append(f".cluster.frame rect {{ fill:{neu['faint']} !important; stroke:{neu['border']} !important; "
            f"stroke-dasharray:6 4 !important; }}")
-for n, c in cats.items():
+for n, c in paints.items():
     css.append(f".cluster.frame-{n} rect {{ fill:{c['tint']} !important; stroke:{c['stroke']} !important; "
                f"stroke-dasharray:6 4 !important; }}")
 css.append("/* --- named roles (colour; shape author-chosen, see roles.md) --- */")
@@ -152,9 +191,9 @@ write("palette.css", "\n".join(css) + "\n")
 
 # ---- PlantUML (plain: <style> by stereotype) ----
 pu = ["' GENERATED from tokens.json by build-style.py — do not hand-edit.",
-      "' !include this file, then tag elements with the matching stereotype: rectangle \"X\" <<cat1>>",
+      "' !include this file, then tag elements with the matching stereotype: rectangle \"X\" <<admin>>",
       "<style>"]
-for n, c in cats.items():
+for n, c in paints.items():
     pu.append(f"  .{n} {{ BackgroundColor {c['fill']}; LineColor {c['stroke']}; FontColor {c['text']}; }}")
 pu.append(f"  .external {{ BackgroundColor {ext['fill']}; LineColor {ext['stroke']}; FontColor {ext['text']}; }}")
 for n, spec in roles.items():
@@ -169,7 +208,7 @@ write("palette.puml", "\n".join(pu) + "\n")
 
 # ---- C4-PlantUML (AddElementTag; gives box+person-icon via Person(), natively) ----
 c4 = ["' GENERATED from tokens.json by build-style.py — do not hand-edit.",
-      "' With C4_Container.puml included, !include this then pass $tags=\"cat1\" to Person()/Container()/etc.",
+      "' With C4_Container.puml included, !include this then pass $tags=\"admin\" to Person()/Container()/etc.",
       "' C4 Person() draws a coloured BOX WITH A PERSON ICON inside — the house 'actor-card' form, natively."]
 
 # House DEFAULTS: retag the C4 stock element styles so an UNTAGGED element renders
@@ -194,13 +233,25 @@ c4.append(f'UpdateBoundaryStyle($bgColor="{group_f}", $fontColor="{group_t}", $b
 c4.append(f'UpdateRelStyle($textColor="{neu["edge"]}", $lineColor="{neu["edge"]}")')
 c4.append("' --- role/domain tags (pass via $tags=\"...\"; these are the intended, tagged path) ---")
 
-for n, c in cats.items():
+for n, c in paints.items():
     c4.append(f'AddElementTag("{n}", $bgColor="{c["fill"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 c4.append(f'AddElementTag("external", $bgColor="{ext["fill"]}", $fontColor="{ext["text"]}", $borderColor="{ext["stroke"]}")')
+# Per-scheme colour variables. A diagram with vocabulary local to itself declares its own
+# named tag against these, so the name is meaningful at the point of use and no hex is
+# copied into the diagram:
+#   AddElementTag("legacy", $bgColor=$SCHEME1_BG, $fontColor=$SCHEME1_FG, $borderColor=$SCHEME1_LN)
+#   System_Boundary(old, "Legacy", "Legacy", $tags="legacy")   ' uses $SCHEME1_TINT if tinted
+c4.append("' --- per-scheme variables, for declaring a diagram-LOCAL named tag (see roles.md) ---")
+for n, c in schemes.items():
+    u = n.upper()
+    c4.append(f'!${u}_BG = "{c["fill"]}"')
+    c4.append(f'!${u}_FG = "{c["text"]}"')
+    c4.append(f'!${u}_LN = "{c["stroke"]}"')
+    c4.append(f'!${u}_TINT = "{c["tint"]}"')
 # Category BOUNDARY tags: same domain colour as the element tag but the pale
-# `tint` fill, so a System_Boundary($tags="cat1") reads as a domain-tinted frame
+# `tint` fill, so a System_Boundary($tags="admin") reads as a domain-tinted frame
 # — the boundary colour lives here in the house style, never baked into a .puml.
-for n, c in cats.items():
+for n, c in paints.items():
     c4.append(f'AddBoundaryTag("{n}", $bgColor="{c["tint"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 for n, spec in roles.items():
     f, s, t = rcol(spec)
@@ -290,6 +341,26 @@ for n, spec in roles.items():
     _, mo, mc, pk, note = SHAPE[spec.get("shape", "rectangle")]
     rm.append(f"| `{n}` | {f} / {s} | `x: L {{ class: {n} }}` | `x{mo}L{mc}:::{n}` | "
               f"`{pk} \"L\" <<{n}>>` | {note or '—'} |")
+rm += ["", "## Schemes and domains — the colour vocabulary", "",
+       "A **scheme** is one coordinated visual identity: fill, stroke, text, and a `tint` used",
+       "for an enclosing frame. Scheme names carry no meaning. A **domain** names a recurring",
+       "concept and points at a scheme, so both render the same colour and cannot drift.",
+       "",
+       "Tag a **domain** where the concept recurs across diagrams. Tag a **scheme** only for",
+       "vocabulary local to one diagram, and give that diagram a legend saying what it means.",
+       "A name earns a place in `domains` once it is tagged in more than one diagram.",
+       "",
+       "| Name | Kind | fill / stroke | D2 | Mermaid | PlantUML | C4 |",
+       "|---|---|---|---|---|---|---|"]
+for n, c in paints.items():
+    kind = f"domain → `{domains[n]['scheme']}`" if n in domains else "scheme"
+    rm.append(f"| `{n}` | {kind} | {c['fill']} / {c['stroke']} | `{{ class: {n} }}` | "
+              f"`:::{n}` | `<<{n}>>` | `$tags=\"{n}\"` |")
+rm += ["",
+       "A frame tinted to match: D2 `class: " + next(iter(paints)) + "-store` for a datastore;",
+       "Mermaid `class <id> frame-<name>`; C4 `System_Boundary(..., $tags=\"<name>\")`.",
+       "For a diagram-local name, declare it against the per-scheme variables the C4 palette",
+       "emits (`$SCHEME1_BG` and friends) rather than copying hex into the diagram.", ""]
 rm += ["", "Edge roles (colour a connection):", "",
        "| Edge | stroke | D2 | Mermaid | PlantUML (C4) |", "|---|---|---|---|---|"]
 for n, spec in edges.items():
@@ -311,5 +382,6 @@ rm += ["",
 write("roles.md", "\n".join(rm) + "\n")
 
 print(f"generated palettes (d2, mmd, css, puml, c4) + style.d2 + state-machine.d2 + roles.md "
-      f"from tokens.json ({len(cats)} categories, {len(roles)} roles, {len(edges)} edges, "
+      f"from tokens.json ({len(schemes)} schemes, {len(domains)} domains, "
+      f"{len(roles)} roles, {len(edges)} edges, "
       f"{len(sm)} state-machine roles)")

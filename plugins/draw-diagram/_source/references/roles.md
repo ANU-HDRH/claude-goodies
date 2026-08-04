@@ -17,6 +17,31 @@ syntax; a role's colour still applies even when the shape falls back.
 | `infra` | #cce5ff / #4682b4 | `x: L { class: infra }` | `x["L"]:::infra` | `rectangle "L" <<infra>>` | — |
 | `group` | #fafafa / #cbd5e1 | `x: L { class: group }` | `x["L"]:::group` | `rectangle "L" <<group>>` | — |
 
+## Schemes and domains — the colour vocabulary
+
+A **scheme** is one coordinated visual identity: fill, stroke, text, and a `tint` used
+for an enclosing frame. Scheme names carry no meaning. A **domain** names a recurring
+concept and points at a scheme, so both render the same colour and cannot drift.
+
+Tag a **domain** where the concept recurs across diagrams. Tag a **scheme** only for
+vocabulary local to one diagram, and give that diagram a legend saying what it means.
+A name earns a place in `domains` once it is tagged in more than one diagram.
+
+| Name | Kind | fill / stroke | D2 | Mermaid | PlantUML | C4 |
+|---|---|---|---|---|---|---|
+| `scheme1` | scheme | #cce5ff / #4682b4 | `{ class: scheme1 }` | `:::scheme1` | `<<scheme1>>` | `$tags="scheme1"` |
+| `scheme2` | scheme | #ffe4e1 / #8b0000 | `{ class: scheme2 }` | `:::scheme2` | `<<scheme2>>` | `$tags="scheme2"` |
+| `scheme3` | scheme | #c9f7c9 / #1f8b1f | `{ class: scheme3 }` | `:::scheme3` | `<<scheme3>>` | `$tags="scheme3"` |
+| `scheme4` | scheme | #fef3c7 / #b45309 | `{ class: scheme4 }` | `:::scheme4` | `<<scheme4>>` | `$tags="scheme4"` |
+| `scheme5` | scheme | #ede9fe / #6d28d9 | `{ class: scheme5 }` | `:::scheme5` | `<<scheme5>>` | `$tags="scheme5"` |
+| `scheme6` | scheme | #e0e7ff / #4338ca | `{ class: scheme6 }` | `:::scheme6` | `<<scheme6>>` | `$tags="scheme6"` |
+
+A frame tinted to match: D2 `class: scheme1-store` for a datastore;
+Mermaid `class <id> frame-<name>`; C4 `System_Boundary(..., $tags="<name>")`.
+For a diagram-local name, declare it against the per-scheme variables the C4 palette
+emits (`$SCHEME1_BG` and friends) rather than copying hex into the diagram.
+
+
 Edge roles (colour a connection):
 
 | Edge | stroke | D2 | Mermaid | PlantUML (C4) |

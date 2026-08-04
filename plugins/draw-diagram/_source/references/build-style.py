@@ -236,6 +236,18 @@ c4.append("' --- role/domain tags (pass via $tags=\"...\"; these are the intende
 for n, c in paints.items():
     c4.append(f'AddElementTag("{n}", $bgColor="{c["fill"]}", $fontColor="{c["text"]}", $borderColor="{c["stroke"]}")')
 c4.append(f'AddElementTag("external", $bgColor="{ext["fill"]}", $fontColor="{ext["text"]}", $borderColor="{ext["stroke"]}")')
+# Per-scheme colour variables. A diagram with vocabulary local to itself declares its own
+# named tag against these, so the name is meaningful at the point of use and no hex is
+# copied into the diagram:
+#   AddElementTag("legacy", $bgColor=$SCHEME1_BG, $fontColor=$SCHEME1_FG, $borderColor=$SCHEME1_LN)
+#   System_Boundary(old, "Legacy", "Legacy", $tags="legacy")   ' uses $SCHEME1_TINT if tinted
+c4.append("' --- per-scheme variables, for declaring a diagram-LOCAL named tag (see roles.md) ---")
+for n, c in schemes.items():
+    u = n.upper()
+    c4.append(f'!${u}_BG = "{c["fill"]}"')
+    c4.append(f'!${u}_FG = "{c["text"]}"')
+    c4.append(f'!${u}_LN = "{c["stroke"]}"')
+    c4.append(f'!${u}_TINT = "{c["tint"]}"')
 # Category BOUNDARY tags: same domain colour as the element tag but the pale
 # `tint` fill, so a System_Boundary($tags="admin") reads as a domain-tinted frame
 # — the boundary colour lives here in the house style, never baked into a .puml.
@@ -329,6 +341,26 @@ for n, spec in roles.items():
     _, mo, mc, pk, note = SHAPE[spec.get("shape", "rectangle")]
     rm.append(f"| `{n}` | {f} / {s} | `x: L {{ class: {n} }}` | `x{mo}L{mc}:::{n}` | "
               f"`{pk} \"L\" <<{n}>>` | {note or '—'} |")
+rm += ["", "## Schemes and domains — the colour vocabulary", "",
+       "A **scheme** is one coordinated visual identity: fill, stroke, text, and a `tint` used",
+       "for an enclosing frame. Scheme names carry no meaning. A **domain** names a recurring",
+       "concept and points at a scheme, so both render the same colour and cannot drift.",
+       "",
+       "Tag a **domain** where the concept recurs across diagrams. Tag a **scheme** only for",
+       "vocabulary local to one diagram, and give that diagram a legend saying what it means.",
+       "A name earns a place in `domains` once it is tagged in more than one diagram.",
+       "",
+       "| Name | Kind | fill / stroke | D2 | Mermaid | PlantUML | C4 |",
+       "|---|---|---|---|---|---|---|"]
+for n, c in paints.items():
+    kind = f"domain → `{domains[n]['scheme']}`" if n in domains else "scheme"
+    rm.append(f"| `{n}` | {kind} | {c['fill']} / {c['stroke']} | `{{ class: {n} }}` | "
+              f"`:::{n}` | `<<{n}>>` | `$tags=\"{n}\"` |")
+rm += ["",
+       "A frame tinted to match: D2 `class: " + next(iter(paints)) + "-store` for a datastore;",
+       "Mermaid `class <id> frame-<name>`; C4 `System_Boundary(..., $tags=\"<name>\")`.",
+       "For a diagram-local name, declare it against the per-scheme variables the C4 palette",
+       "emits (`$SCHEME1_BG` and friends) rather than copying hex into the diagram.", ""]
 rm += ["", "Edge roles (colour a connection):", "",
        "| Edge | stroke | D2 | Mermaid | PlantUML (C4) |", "|---|---|---|---|---|"]
 for n, spec in edges.items():
