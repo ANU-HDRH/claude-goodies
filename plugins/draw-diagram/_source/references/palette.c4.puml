@@ -1,5 +1,5 @@
 ' GENERATED from tokens.json by build-style.py — do not hand-edit.
-' With C4_Container.puml included, !include this then pass $tags="cat1" to Person()/Container()/etc.
+' With C4_Container.puml included, !include this then pass $tags="admin" to Person()/Container()/etc.
 ' C4 Person() draws a coloured BOX WITH A PERSON ICON inside — the house 'actor-card' form, natively.
 ' --- house defaults for UNtagged elements (override C4 stock blue) ---
 UpdateElementStyle("person", $bgColor="#f1f5f9", $fontColor="#1e293b", $borderColor="#475569")
@@ -13,19 +13,19 @@ UpdateElementStyle("external_component", $bgColor="#eceff3", $fontColor="#374151
 UpdateBoundaryStyle($bgColor="#fafafa", $fontColor="#475569", $borderColor="#cbd5e1")
 UpdateRelStyle($textColor="#2f4b7c", $lineColor="#2f4b7c")
 ' --- role/domain tags (pass via $tags="..."; these are the intended, tagged path) ---
-AddElementTag("cat1", $bgColor="#cce5ff", $fontColor="#1f4b6e", $borderColor="#4682b4")
-AddElementTag("cat2", $bgColor="#ffe4e1", $fontColor="#7a0e0e", $borderColor="#8b0000")
-AddElementTag("cat3", $bgColor="#c9f7c9", $fontColor="#0b5c0b", $borderColor="#1f8b1f")
-AddElementTag("cat4", $bgColor="#fef3c7", $fontColor="#7c2d12", $borderColor="#b45309")
-AddElementTag("cat5", $bgColor="#ede9fe", $fontColor="#4c1d95", $borderColor="#6d28d9")
-AddElementTag("cat6", $bgColor="#e0e7ff", $fontColor="#312e81", $borderColor="#4338ca")
+AddElementTag("scheme1", $bgColor="#cce5ff", $fontColor="#1f4b6e", $borderColor="#4682b4")
+AddElementTag("scheme2", $bgColor="#ffe4e1", $fontColor="#7a0e0e", $borderColor="#8b0000")
+AddElementTag("scheme3", $bgColor="#c9f7c9", $fontColor="#0b5c0b", $borderColor="#1f8b1f")
+AddElementTag("scheme4", $bgColor="#fef3c7", $fontColor="#7c2d12", $borderColor="#b45309")
+AddElementTag("scheme5", $bgColor="#ede9fe", $fontColor="#4c1d95", $borderColor="#6d28d9")
+AddElementTag("scheme6", $bgColor="#e0e7ff", $fontColor="#312e81", $borderColor="#4338ca")
 AddElementTag("external", $bgColor="#eceff3", $fontColor="#374151", $borderColor="#6b7280")
-AddBoundaryTag("cat1", $bgColor="#eef5fd", $fontColor="#1f4b6e", $borderColor="#4682b4")
-AddBoundaryTag("cat2", $bgColor="#fdf0ef", $fontColor="#7a0e0e", $borderColor="#8b0000")
-AddBoundaryTag("cat3", $bgColor="#eefdf0", $fontColor="#0b5c0b", $borderColor="#1f8b1f")
-AddBoundaryTag("cat4", $bgColor="#fffbeb", $fontColor="#7c2d12", $borderColor="#b45309")
-AddBoundaryTag("cat5", $bgColor="#f5f3ff", $fontColor="#4c1d95", $borderColor="#6d28d9")
-AddBoundaryTag("cat6", $bgColor="#eef2ff", $fontColor="#312e81", $borderColor="#4338ca")
+AddBoundaryTag("scheme1", $bgColor="#eef5fd", $fontColor="#1f4b6e", $borderColor="#4682b4")
+AddBoundaryTag("scheme2", $bgColor="#fdf0ef", $fontColor="#7a0e0e", $borderColor="#8b0000")
+AddBoundaryTag("scheme3", $bgColor="#eefdf0", $fontColor="#0b5c0b", $borderColor="#1f8b1f")
+AddBoundaryTag("scheme4", $bgColor="#fffbeb", $fontColor="#7c2d12", $borderColor="#b45309")
+AddBoundaryTag("scheme5", $bgColor="#f5f3ff", $fontColor="#4c1d95", $borderColor="#6d28d9")
+AddBoundaryTag("scheme6", $bgColor="#eef2ff", $fontColor="#312e81", $borderColor="#4338ca")
 AddElementTag("svc", $bgColor="#eef2ff", $fontColor="#312e81", $borderColor="#4f46e5")
 AddElementTag("actor", $bgColor="#f1f5f9", $fontColor="#1e293b", $borderColor="#475569")
 AddElementTag("decision", $bgColor="#fff1f2", $fontColor="#881337", $borderColor="#e11d48")
