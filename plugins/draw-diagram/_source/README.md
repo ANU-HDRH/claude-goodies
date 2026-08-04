@@ -97,8 +97,9 @@ every generated file below updates together.
 
 `tokens.json` holds three things:
 
-- **`categories`** — generic colour slots `cat1..cat6` (+ `external`, `neutral`). A
-  diagram maps a domain to a slot (`admin → cat1`); that mapping is its *only* styling
+- **`schemes`** — coordinated colour sets `scheme1..scheme6` (+ `external`, `neutral`),
+  plus an optional project-supplied `domains` layer holding the REUSABLE domain names. A
+  diagram tags a domain where the concept recurs, or a scheme where it does not; that choice is its *only* styling
   choice.
 - **`roles`** — named semantic kinds (`svc`, `actor`, `decision`, `store`, `queue`,
   `source`, `process`, `artefact`, `infra`, `group`). Each carries a colour (a `slot`
@@ -109,12 +110,12 @@ every generated file below updates together.
 
 | Generated file | Tool | Applied by |
 |------|------|-----------|
-| `palette.d2` | D2 | `...@palette` then `{ class: cat1 }` |
+| `palette.d2` | D2 | `...@palette` then `{ class: admin }` |
 | `style.d2` *(generated)* | D2 | `...@style` then `{ class: actor }` — the **role** vocabulary, with shapes |
-| `palette.mmd` | Mermaid | paste the `classDef` block, then `class n cat1` |
-| `palette.css` | Mermaid | `mmdc -C palette.css` — no `classDef` in the `.mmd`; nodes just carry `class n cat1` |
-| `palette.puml` | PlantUML | `!include palette.puml` then `<<cat1>>` |
-| `palette.c4.puml` | C4-PlantUML | `!include` then `$tags="cat1"` (+ `AddRelTag` for edges) |
+| `palette.mmd` | Mermaid | paste the `classDef` block, then `class n admin` |
+| `palette.css` | Mermaid | `mmdc -C palette.css` — no `classDef` in the `.mmd`; nodes just carry `class n admin` |
+| `palette.puml` | PlantUML | `!include palette.puml` then `<<admin>>` |
+| `palette.c4.puml` | C4-PlantUML | `!include` then `$tags="admin"` (+ `AddRelTag` for edges) |
 | `roles.md` | all three | the cross-tool cheat sheet: each role's per-tool node syntax + shape fallbacks |
 
 **Colour is fully exchangeable across the three tools** (a `source` node is the same
@@ -155,7 +156,7 @@ what you need (`from glyphs import …`); the primitives are:
   emits the matching arrowheads (fixed size — they don't balloon on bold edges).
 
 Colour is passed IN as a resolved style dict (`TOK["roles"][name]` or
-`TOK["categories"][catN]`); glyphs never maps domains itself. Shape = kind (hexagon =
+`SCHEMES["schemeN"]` / `DOMAINS["admin"]`); glyphs never maps domains itself. Shape = kind (hexagon =
 process, cloud = infra, cylinder = store, stack = multiple); the crafted look —
 especially the human icon — is identical across every render and changes in one place.
 If a shape you need is missing, ADD it to `glyphs.py` (and re-vendor) rather than

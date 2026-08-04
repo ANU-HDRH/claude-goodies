@@ -7,9 +7,11 @@ primitives, all driven by the shared tokens.json. A presentation generator adds
 this directory to sys.path and does `from glyphs import ...`, so every render draws
 the IDENTICAL glyphs (notably the person icon) and they change in one place.
 
-Colour is passed IN as a resolved style dict `{fill, stroke, text}` (from tokens
-cat slots / external) — glyphs never maps domains to slots; that stays the
-generator's one styling choice. Edges reference a marker `id="a"` that the
+Colour is passed IN as a resolved style dict `{fill, stroke, text}`. Take it from
+`DOMAINS[name]` for a REUSABLE domain (declared in tokens.json, so its colour holds
+across every diagram), from `SCHEMES[name]` when the grouping is local to this diagram,
+or `EXT` for something outside the system. A generator no longer keeps its own domain-to-colour
+map: that mapping lives once in tokens.json. Edges reference a marker `id="a"` that the
 generator defines in its <defs> (see edge()). Pure stdlib.
 """
 import json, os, glob
@@ -32,7 +34,23 @@ def _tokens():
 
 
 TOK = _tokens()
-FONT, N, CATS, EXT = TOK["font"], TOK["neutral"], TOK["categories"], TOK["external"]
+if "schemes" not in TOK and "categories" in TOK:
+    raise SystemExit(
+        "tokens.json still uses the old `categories` key. Rename it to `schemes`, its "
+        "entries to scheme1..schemeN, and any `slot` reference key to `scheme`."
+    )
+FONT, N, SCHEMES, EXT = TOK["font"], TOK["neutral"], TOK["schemes"], TOK["external"]
+# Domains pre-resolved to their scheme's colours, so a generator reads DOMAINS["admin"]
+# instead of carrying its own {"admin": "scheme1"} dict. One mapping, in tokens.json.
+DOMAINS = {}
+for _n, _s in (TOK.get("domains") or {}).items():
+    _target = _s.get("scheme")
+    if _target not in SCHEMES:
+        raise SystemExit(
+            f"tokens.json: domain '{_n}' references scheme '{_target}', which is not "
+            f"defined. Known schemes: {', '.join(SCHEMES)}."
+        )
+    DOMAINS[_n] = SCHEMES[_target]
 EDGES = TOK.get("edges", {})   # edge roles (human/publish/serve/flow/...): stroke, width, dash
 
 

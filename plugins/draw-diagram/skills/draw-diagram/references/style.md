@@ -125,21 +125,24 @@ repository" areas), where the domains differ from one diagram to the next. For
 those, the house style provides a **general, domain-agnostic palette** so no
 diagram invents its own colours:
 
-- **`tokens.json`** — the single source of truth: generic category slots
-  `cat1..catN`, an `external` style, and `neutral` (text, edges, surfaces,
-  borders). It lives here in the skill, shared by every diagram in the repo.
+- **`tokens.json`** — the single source of truth: `schemes` (`scheme1..schemeN`, each
+  a coordinated fill/stroke/text/tint), an optional project-supplied `domains` layer
+  holding the REUSABLE domain names (a local domain is declared in the diagram file
+  instead), an `external` style, and `neutral`
+  (text, edges, surfaces, borders). Shared by every diagram in the repo.
 - **`palette.d2` / `palette.mmd` / `palette.css` / `palette.puml` / `palette.c4.puml`**
   — all generated from it by **`build-style.py`** (one palette per renderer, so every
-  tool stays in sync). D2: `...@palette` + `{ class: cat1 }` (`-store` for a
-  datastore). Mermaid: paste `palette.mmd`'s `classDef`s + `class n cat1`, **or** keep
+  tool stays in sync). D2: `...@palette` + `{ class: admin }` (`-store` for a
+  datastore). Mermaid: paste `palette.mmd`'s `classDef`s + `class n admin`, **or** keep
   the `.mmd` colour-free and render with `mmdc -C palette.css` (nodes just carry
-  `class n cat1`; subgraphs `frame` / `frame-catN`). PlantUML: `!include palette.puml`
-  + `<<cat1>>`; or, for the box+person-icon form, C4-PlantUML `!include palette.c4.puml`
-  + `$tags="cat1"`.
+  `class n admin`; subgraphs `frame` / `frame-<name>`). PlantUML: `!include palette.puml`
+  + `<<admin>>`; or, for the box+person-icon form, C4-PlantUML `!include palette.c4.puml`
+  + `$tags="admin"`. A local domain: `$DOMAIN("legacy", "scheme4")`, then tag it.
 - **SVG generators** (`presentation.py`) load `tokens.json` directly and use only
   its values — **never a hex literal in the `.py`**, and never in the `.d2`
   either (the semantic source carries no styling). A generator's one styling line
-  is the domain→slot map, e.g. `{"admin": "cat1", "workspace": "cat2"}`.
+  is choosing which name to read: `DOMAINS["admin"]` for a shared concept,
+  `SCHEMES["scheme2"]` for one local to the diagram.
 
 Re-run `build-style.py` after editing `tokens.json` so `palette.d2` and the
 generators stay in lock-step. Role classes and category slots are both house
@@ -177,7 +180,7 @@ Two things this pins down that were easy to miss:
   *with a person sprite inside* and a description line — the actor-card form,
   **natively** (no generator). Colour it with the shared C4 tag palette
   (`palette.c4.puml`, generated from `tokens.json`): `Person(id,"Plan","desc",
-  $tags="cat1")`. `Container()`/`ContainerDb()` give the plain card / cylinder,
+  $tags="admin")`. `Container()`/`ContainerDb()` give the plain card / cylinder,
   and `System_Boundary` nests for box-in-box. So a C4-PlantUML source reaches the
   full house look on its own — reach for it before any hand-crafted generator.
   (Plain `rectangle`+stereotype styling is the fallback when C4 isn't wanted; in
